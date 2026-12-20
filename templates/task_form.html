@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, select_field, option, empty %}
+{% set heading = 'Редактирование задачи' if item_id else 'Новая задача' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block location %}Рабочая область / Задачи{% endblock %}
+{% block content %}
+{% set back = url_for('task_card', item_id=item_id) if item_id else url_for('tasks') %}
+<a class="back-link" href="{{ back }}">{{ icon('back', 16) }} {{ 'К карточке задачи' if item_id else 'Все задачи' }}</a>
+<div class="page-heading"><div><div class="eyebrow">СПИСОК РАБОТ</div><h1>{{ heading }}</h1><p>Опишите задачу, задайте срок и при необходимости назначьте ответственного.</p></div></div>
+{% if not projects %}
+  <section class="panel editor">
+    {{ empty('folder', 'Нет доступных проектов', 'Создайте новый проект или переоткройте завершённый.') }}
+    <a class="button secondary" href="{{ url_for('projects') }}">К проектам {{ icon('arrow', 16) }}</a>
+  </section>
+{% else %}
+  <form class="panel editor" method="post" id="task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% call select_field('project_id', 'Проект', values, errors) %}
+      {{ option('', 'Выберите проект', values.project_id) }}
+      {% for project in projects %}
+        <option value="{{ project.id }}" data-start="{{ project.starts_on }}" data-end="{{ project.ends_on }}"{% if project.id|string == values.project_id|string %} selected{% endif %}>{{ project.title }}</option>
+      {% endfor %}
+    {% endcall %}
+    <p class="help" id="project-dates" aria-live="polite"></p>
+    {{ field('title', 'Название', values, errors, placeholder='Например, Подготовить материалы') }}
+    {{ field('description', 'Описание', values, errors, 'textarea', length=3000, placeholder='Какой результат ожидается?') }}
+    <div class="form-grid">
+      {% call select_field('member_id', 'Ответственный', values, errors, false) %}
+        {{ option('', 'Не назначен', values.member_id) }}
+        {% for member in members if member.active or (task and member.id == task.member_id) %}
+          {{ option(member.id, member.name ~ (' (неактивен)' if not member.active else ''), values.member_id) }}
+        {% endfor %}
+      {% endcall %}
+      {{ field('due_on', 'Срок задачи', values, errors, 'date') }}
+      {% call select_field('priority', 'Приоритет', values, errors) %}
+        {% for key, label in priorities.items() %}{{ option(key, label, values.priority) }}{% endfor %}
+      {% endcall %}
+      {% call select_field('status', 'Статус задачи', values, errors) %}
+        {% for key, label in task_status.items() %}{{ option(key, label, values.status) }}{% endfor %}
+      {% endcall %}
+    </div>
+    <div class="form-actions"><button class="button primary" type="submit">{{ icon('check', 18) }} Сохранить задачу</button><a class="button quiet" href="{{ back }}">Отмена</a></div>
+  </form>
+{% endif %}
+{% endblock %}

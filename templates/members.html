@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, select_field, option, pill, empty %}
+{% block title %}Участники{% endblock %}
+{% block location %}Рабочая область / Участники{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">СПРАВОЧНИК</div><h1>Участники</h1><p>Исполнители задач. Участники не имеют отдельных учётных записей.</p></div></div>
+<div class="overview-grid">
+  <section class="panel"><div class="section-heading"><div><h2>Список участников</h2><p>Всего: {{ members|length }}</p></div></div>
+    {% for member in members %}
+      <div class="member-row"><span class="stat-icon violet">{{ icon('users', 18) }}</span><strong>{{ member.name }}</strong>{{ pill('active' if member.active else 'archived', {'active': 'Активен', 'archived': 'Неактивен'}) }}<a class="text-link" href="{{ url_for('members', item_id=member.id) }}">Изменить</a></div>
+    {% else %}
+      {{ empty('users', 'Участников пока нет', 'Добавьте участника, чтобы назначать ему задачи.') }}
+    {% endfor %}
+  </section>
+  <form class="panel editor" method="post">
+    <div class="section-heading"><h2>{{ 'Изменить участника' if item_id else 'Новый участник' }}</h2></div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ field('name', 'Имя', values, errors, length=100, placeholder='Имя и фамилия') }}
+    {% call select_field('active', 'Активность', values, errors) %}
+      {{ option('1', 'Активен', values.active) }}
+      {{ option('0', 'Неактивен', values.active) }}
+    {% endcall %}
+    <p class="help">Неактивного участника нельзя назначить на новую задачу. Предыдущие назначения сохраняются.</p>
+    <div class="form-actions"><button class="button primary" type="submit">Сохранить</button>{% if item_id %}<a class="button quiet" href="{{ url_for('members') }}">Отмена</a>{% endif %}</div>
+  </form>
+</div>
+{% endblock %}

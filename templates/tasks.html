@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, select_field, option, pill, empty %}
+{% block title %}Задачи{% endblock %}
+{% block location %}Рабочая область / Задачи{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">СПИСОК РАБОТ</div><h1>Задачи</h1><p>Назначайте исполнителей, следите за сроками и меняйте статусы.</p></div><a class="button primary" href="{{ url_for('task_form', project_id=values.project_id) }}">{{ icon('plus', 18) }} Новая задача</a></div>
+<form class="panel filters" method="get" action="{{ url_for('tasks') }}">
+  <div class="filter-label">{{ icon('filter', 19) }} Фильтры</div>
+  <div class="filter-fields">
+    {% call select_field('project_id', 'Проект', values, errors, false) %}
+      {{ option('', 'Все проекты', values.project_id) }}
+      {% for project in projects %}{{ option(project.id, project.title, values.project_id) }}{% endfor %}
+    {% endcall %}
+    {% call select_field('member_id', 'Ответственный', values, errors, false) %}
+      {{ option('', 'Все участники', values.member_id) }}
+      {{ option('none', 'Без ответственного', values.member_id) }}
+      {% for member in members %}{{ option(member.id, member.name, values.member_id) }}{% endfor %}
+    {% endcall %}
+    {% call select_field('priority', 'Приоритет', values, errors, false) %}
+      {{ option('', 'Все приоритеты', values.priority) }}
+      {% for key, label in priorities.items() %}{{ option(key, label, values.priority) }}{% endfor %}
+    {% endcall %}
+    {{ field('due_from', 'Срок с', values, errors, 'date', false) }}
+    {{ field('due_to', 'Срок по', values, errors, 'date', false) }}
+  </div>
+  <div class="filter-actions"><button class="button primary" type="submit">Показать</button><a class="button quiet" href="{{ url_for('tasks') }}">Сбросить</a></div>
+</form>
+<section class="panel table-panel">
+  <div class="section-heading"><div><h2>Список задач</h2><p>Найдено: {{ rows|length }}</p></div></div>
+  {% if rows %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица задач">
+    <table>
+      <thead><tr><th scope="col">Задача</th><th scope="col">Ответственный</th><th scope="col">Срок</th><th scope="col">Приоритет</th><th scope="col">Статус</th></tr></thead>
+      <tbody>
+      {% for task in rows %}
+        {% set late = task.due_on < today and task.status in ('todo','doing') %}
+        <tr>
+          <td><a class="table-title" href="{{ url_for('task_card', item_id=task.id) }}">{{ task.title }}</a><small>{{ task.project_title }}</small></td>
+          <td>{{ task.member_name or 'Не назначен' }}</td>
+          <td><time class="{{ 'late' if late else '' }}" datetime="{{ task.due_on }}">{{ task.due_on|day }}</time>{% if late %}<small class="late">Просрочена</small>{% endif %}</td>
+          <td>{{ pill(task.priority, priorities) }}</td><td>{{ pill(task.status, task_status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty('tasks', 'Задач не найдено', 'Измените фильтры или создайте задачу в проекте.') }}
+  {% endif %}
+</section>
+{% endblock %}

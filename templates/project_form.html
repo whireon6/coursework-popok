@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, select_field, option %}
+{% set heading = 'Редактирование проекта' if item_id else 'Новый проект' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block location %}Рабочая область / Проекты{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('projects') }}">{{ icon('back', 16) }} Все проекты</a>
+<div class="page-heading"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h1>{{ heading }}</h1><p>Задайте период проекта: сроки задач должны попадать в него.</p></div></div>
+<form class="panel editor" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ field('title', 'Название', values, errors, placeholder='Например, Подготовка практикума') }}
+  {{ field('description', 'Описание', values, errors, 'textarea', length=3000, placeholder='Что должно быть сделано?') }}
+  <div class="form-grid">
+    {{ field('starts_on', 'Дата начала', values, errors, 'date') }}
+    {{ field('ends_on', 'Срок проекта', values, errors, 'date') }}
+  </div>
+  {% call select_field('status', 'Статус проекта', values, errors) %}
+    {% for key, label in project_status.items() %}{{ option(key, label, values.status) }}{% endfor %}
+  {% endcall %}
+  <p class="help">Завершить проект можно, когда все задачи готовы или отменены.</p>
+  <div class="form-actions"><button class="button primary" type="submit">{{ icon('check', 18) }} Сохранить проект</button><a class="button quiet" href="{{ url_for('projects') }}">Отмена</a></div>
+</form>
+{% endblock %}

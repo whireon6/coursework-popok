@@ -1,0 +1,43 @@
+{% from "ui.html" import icon %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Сводка{% endblock %} · Планера</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+{% set endpoint = request.endpoint or '' %}
+<a href="#main" class="skip">Перейти к содержимому</a>
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='mark.svg') }}" width="43" height="43" alt="">
+    <span>Планера<small>ПРОЕКТЫ И ЗАДАЧИ</small></span>
+  </a>
+  <div class="nav-caption">РАБОЧАЯ ОБЛАСТЬ</div>
+  <nav aria-label="Основное меню">
+    {% for target, label, glyph, related in [
+      ('dashboard', 'Сводка', 'grid', ['dashboard']),
+      ('projects', 'Проекты', 'folder', ['projects','project_form']),
+      ('tasks', 'Задачи', 'tasks', ['tasks','task_form','task_card','task_action']),
+      ('members', 'Участники', 'users', ['members'])
+    ] %}
+      <a href="{{ url_for(target) }}"{% if endpoint in related %} class="current" aria-current="page"{% endif %}>{{ icon(glyph, 19) }}<span>{{ label }}</span></a>
+    {% endfor %}
+  </nav>
+  <div class="side-footer"><span class="online-dot"></span><span><strong>Локальная рабочая область</strong><small>Учебная система · ТЗ № 36</small></span></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><span class="top-label">{% block location %}Рабочая область / Обзор{% endblock %}</span><span class="top-date">{{ icon('calendar', 16) }} {{ today|day }}</span></header>
+  <main id="main" class="content">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ icon('alert' if category == 'error' else 'check', 19) }} {{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

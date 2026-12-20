@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, pill, empty, progress %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-tag">{{ icon('spark', 14) }} ЦЕНТР УПРАВЛЕНИЯ</span>
+    <h1>Сводка проектов</h1>
+    <p>Следите за сроками, распределяйте задачи<br class="hero-break"> и смотрите, как продвигается работа.</p>
+    <a class="button hero-button" href="{{ url_for('project_form') }}">{{ icon('plus', 18) }} Новый проект</a>
+  </div>
+  <svg class="hero-art" viewBox="0 0 390 244" fill="none" aria-hidden="true">
+    <defs>
+      <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#bbafff" opacity=".27"/></pattern>
+      <linearGradient id="card" x1="147" y1="40" x2="312" y2="202" gradientUnits="userSpaceOnUse"><stop stop-color="#b9a5ff" stop-opacity=".38"/><stop offset="1" stop-color="#baabff" stop-opacity=".1"/></linearGradient>
+    </defs>
+    <path d="M30 15h355v218H30z" fill="url(#dots)"/>
+    <ellipse cx="227" cy="124" rx="163" ry="81" transform="rotate(-20 227 124)" stroke="#d4c6ff" stroke-opacity=".28"/>
+    <ellipse cx="226" cy="123" rx="139" ry="61" transform="rotate(-20 226 123)" stroke="#d4c6ff" stroke-opacity=".22"/>
+    <g transform="rotate(-9 229 125)">
+      <rect x="130" y="53" width="196" height="145" rx="22" fill="#302268" fill-opacity=".72"/>
+      <rect x="123" y="45" width="196" height="145" rx="22" fill="url(#card)" stroke="#e1d7ff" stroke-opacity=".55"/>
+      <path d="M123 79h196" stroke="#e1d7ff" stroke-opacity=".35"/>
+      <circle cx="141" cy="62" r="3" fill="#bbabff"/><circle cx="152" cy="62" r="3" fill="#bbabff"/><circle cx="163" cy="62" r="3" fill="#bbabff"/>
+      <rect x="142" y="96" width="20" height="20" rx="6" fill="#c6f7e5"/><path d="m147 106 4 4 6-8" stroke="#395562" stroke-width="2" stroke-linecap="round"/>
+      <rect x="175" y="100" width="116" height="6" rx="3" fill="#e1d7ff" fill-opacity=".66"/><rect x="175" y="111" width="69" height="4" rx="2" fill="#e1d7ff" fill-opacity=".32"/>
+      <rect x="142" y="126" width="20" height="20" rx="6" fill="#c6f7e5"/><path d="m147 136 4 4 6-8" stroke="#395562" stroke-width="2" stroke-linecap="round"/>
+      <rect x="175" y="130" width="93" height="6" rx="3" fill="#e1d7ff" fill-opacity=".56"/><rect x="175" y="141" width="56" height="4" rx="2" fill="#e1d7ff" fill-opacity=".32"/>
+      <rect x="142" y="156" width="20" height="20" rx="6" stroke="#d7cbff" stroke-opacity=".74"/>
+      <rect x="175" y="160" width="105" height="6" rx="3" fill="#e1d7ff" fill-opacity=".52"/>
+    </g>
+    <path d="M76 83c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14Z" fill="#e9ddff"/>
+    <path d="M350 145c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11Z" fill="#c6f7e5"/>
+    <circle cx="325" cy="35" r="4" fill="#c6f7e5"/><circle cx="101" cy="184" r="3" fill="#c9b8ff"/>
+  </svg>
+</section>
+<div class="metrics" aria-label="Показатели рабочей области">
+  {% for glyph, label, count, color in [
+    ('folder', 'Активные проекты', active_count, 'violet'),
+    ('tasks', 'Всего задач', task_count, 'blue'),
+    ('check', 'Готовые задачи', done_count, 'mint'),
+    ('alert', 'Просроченные', overdue|length, 'peach')
+  ] %}
+    <article class="metric"><span class="stat-icon {{ color }}">{{ icon(glyph, 20) }}</span><div><span>{{ label }}</span><strong>{{ count }}</strong></div></article>
+  {% endfor %}
+</div>
+<div class="overview-grid">
+  <section class="panel">
+    <div class="section-heading"><div><h2>Прогресс проектов</h2><p>Готовые задачи от числа неотменённых</p></div><a class="text-link" href="{{ url_for('projects') }}">Все проекты {{ icon('arrow', 16) }}</a></div>
+    {% for project in projects %}
+      <article class="summary-project">
+        <div class="summary-title"><a href="{{ url_for('tasks', project_id=project.id) }}">{{ project.title }}</a>{{ pill(project.status, project_status) }}</div>
+        {{ progress(project) }}
+      </article>
+    {% else %}
+      {{ empty('folder', 'Проектов пока нет', 'Создайте первый проект, чтобы отслеживать его прогресс.') }}
+    {% endfor %}
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><h2>Просроченные задачи</h2><p>Незавершённые задачи, срок которых прошёл</p></div><span class="count">{{ overdue|length }}</span></div>
+    {% for task in overdue %}
+      <a class="overdue-row" href="{{ url_for('task_card', item_id=task.id) }}"><span class="stat-icon peach">{{ icon('clock', 17) }}</span><span><strong>{{ task.title }}</strong><small>{{ task.project_title }}</small></span><time datetime="{{ task.due_on }}">{{ task.due_on|day }}</time></a>
+    {% else %}
+      {{ empty('check', 'Просроченных задач нет', 'Здесь появятся задачи с пропущенным сроком.') }}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

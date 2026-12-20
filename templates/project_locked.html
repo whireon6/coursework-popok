@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, pill %}
+{% block title %}Завершённый проект{% endblock %}
+{% block location %}Рабочая область / Проекты{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('projects') }}">{{ icon('back', 16) }} Все проекты</a>
+<div class="page-heading"><div><div class="eyebrow">ПРОЕКТ</div><h1>{{ project.title }}</h1><p>Переоткройте проект, если нужно изменить его данные или задачи.</p></div>{{ pill(project.status, project_status) }}</div>
+<section class="panel editor">
+  <h2>Переоткрыть проект?</h2>
+  <p class="muted">Проект получит статус «Активен». Сохранённые задачи останутся в прежних статусах.</p>
+  <form method="post" class="form-actions" action="{{ url_for('reopen_project', item_id=project.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button primary" type="submit">Переоткрыть проект</button>
+    <a class="button quiet" href="{{ url_for('projects') }}">Отмена</a>
+  </form>
+</section>
+{% endblock %}

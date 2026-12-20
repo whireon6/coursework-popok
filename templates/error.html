@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel editor"><div class="eyebrow">РАБОЧАЯ ОБЛАСТЬ</div><h1>{{ title }}</h1><p class="muted">{{ message }}</p><a class="button primary" href="{{ url_for('dashboard') }}">{{ icon('back', 17) }} К сводке</a></section>
+{% endblock %}

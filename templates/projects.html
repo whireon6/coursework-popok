@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, pill, empty, progress %}
+{% block title %}Проекты{% endblock %}
+{% block location %}Рабочая область / Проекты{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h1>Проекты</h1><p>Периоды, статусы и ход работы по каждому проекту.</p></div><a class="button primary" href="{{ url_for('project_form') }}">{{ icon('plus', 18) }} Новый проект</a></div>
+{% if projects %}
+<div class="project-grid">
+  {% for project in projects %}
+    <article class="panel project-card">
+      <div class="card-top"><span class="stat-icon violet">{{ icon('folder', 22) }}</span>{{ pill(project.status, project_status) }}</div>
+      <h2>{{ project.title }}</h2>
+      <p class="project-description">{{ project.description }}</p>
+      <div class="date-line">{{ icon('calendar', 17) }} {{ project.starts_on|day }} — {{ project.ends_on|day }}</div>
+      {{ progress(project) }}
+      <div class="card-counts"><span>Активных задач: <strong>{{ project.active_tasks }}</strong></span><span class="{{ 'late' if project.overdue else '' }}">Просрочено: <strong>{{ project.overdue }}</strong></span></div>
+      <div class="card-actions">
+        <a class="button secondary" href="{{ url_for('tasks', project_id=project.id) }}">К задачам {{ icon('arrow', 16) }}</a>
+        <a class="button quiet" href="{{ url_for('project_form', item_id=project.id) }}">{{ 'Переоткрыть' if project.status == 'finished' else 'Изменить' }}</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="panel">{{ empty('folder', 'Проектов пока нет', 'Добавьте проект и укажите дату начала и срок.') }}</section>
+{% endif %}
+{% endblock %}

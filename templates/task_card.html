@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, select_field, option, pill, empty %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block location %}Рабочая область / Задачи / Карточка{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('tasks', project_id=project.id) }}">{{ icon('back', 16) }} Задачи проекта</a>
+<div class="page-heading">
+  <div><div class="eyebrow">ЗАДАЧА № {{ task.id }}</div><h1>{{ task.title }}</h1><p>{{ project.title }}</p></div>
+  {% if project.status == 'finished' %}
+    <a class="button secondary" href="{{ url_for('project_form', item_id=project.id) }}">Переоткрыть проект</a>
+  {% else %}
+    <a class="button secondary" href="{{ url_for('task_form', item_id=task.id) }}">{{ icon('edit', 17) }} Изменить задачу</a>
+  {% endif %}
+</div>
+{% if project.status == 'finished' %}<div class="notice">{{ icon('alert', 19) }} Проект завершён. Переоткройте его, чтобы изменить задачу или добавить комментарий.</div>{% endif %}
+<div class="detail-grid">
+  <section class="panel editor">
+    <div class="section-heading"><h2>Описание</h2>{{ pill(task.status, task_status) }}</div>
+    <p class="description">{{ task.description }}</p>
+    <dl class="details">
+      <div><dt>Ответственный</dt><dd>{{ task.member_name or 'Не назначен' }}</dd></div>
+      <div><dt>Приоритет</dt><dd>{{ pill(task.priority, priorities) }}</dd></div>
+      <div><dt>Срок задачи</dt><dd class="{{ 'late' if task.due_on < today and task.status in ('todo','doing') else '' }}">{{ task.due_on|day }}{% if task.due_on < today and task.status in ('todo','doing') %} · Просрочена{% endif %}</dd></div>
+      <div><dt>Изменение статуса · МСК</dt><dd>{{ task.status_changed_at|moment }}</dd></div>
+    </dl>
+    {% if project.status != 'finished' %}
+      <form class="status-form" method="post" action="{{ url_for('task_action', item_id=task.id, action='status') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% call select_field('status', 'Новый статус', values, errors) %}
+          {% for key, label in task_status.items() %}{{ option(key, label, values.get('status', task.status)) }}{% endfor %}
+        {% endcall %}
+        <button class="button primary" type="submit">Сохранить статус</button>
+      </form>
+    {% endif %}
+  </section>
+  <section class="panel editor">
+    <div class="section-heading"><div><h2>Комментарии</h2><p>Время указано по Москве</p></div><span class="count">{{ comments|length }}</span></div>
+    {% if project.status != 'finished' %}
+      <form class="comment-form" method="post" action="{{ url_for('task_action', item_id=task.id, action='comment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {{ field('body', 'Новый комментарий', values, errors, 'textarea', length=1500, placeholder='Добавьте рабочую заметку') }}
+        <button class="button primary" type="submit">{{ icon('message', 18) }} Добавить комментарий</button>
+      </form>
+    {% endif %}
+    {% for comment in comments %}
+      <article class="comment"><time datetime="{{ comment.created_at }}">{{ comment.created_at|moment }}</time><p>{{ comment.body }}</p></article>
+    {% else %}
+      {{ empty('message', 'Комментариев пока нет', 'Здесь будут храниться заметки по задаче.') }}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

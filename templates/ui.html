@@ -1,0 +1,66 @@
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+{% elif name == 'folder' %}<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+{% elif name == 'tasks' %}<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>
+{% elif name == 'users' %}<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M17 5a3 3 0 0 1 0 6m4 9v-2a4 4 0 0 0-3-4"/>
+{% elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>
+{% elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{% elif name == 'arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% elif name == 'back' %}<path d="M20 12H5m6-6-6 6 6 6"/>
+{% elif name == 'alert' %}<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>
+{% elif name == 'spark' %}<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif name == 'message' %}<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/>
+{% elif name == 'filter' %}<path d="M4 7h16M7 12h10m-7 5h4"/>
+{% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif name == 'edit' %}<path d="m15 5 4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15Z"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro pill(status, labels) -%}
+<span class="pill {{ status }}">{{ labels[status] }}</span>
+{%- endmacro %}
+
+{% macro empty(symbol, title, text) -%}
+<div class="empty"><span class="empty-icon">{{ icon(symbol, 23) }}</span><strong>{{ title }}</strong><p>{{ text }}</p></div>
+{%- endmacro %}
+
+{% macro field(name, label, values, errors, kind='text', required=true, length=120, placeholder='') -%}
+<div class="field">
+  <label for="{{ name }}">{{ label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+  {% if kind == 'textarea' %}
+    <textarea id="{{ name }}" name="{{ name }}" maxlength="{{ length }}" placeholder="{{ placeholder }}"{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>{{ values.get(name, '') }}</textarea>
+  {% else %}
+    <input id="{{ name }}" name="{{ name }}" type="{{ kind }}" value="{{ values.get(name, '') }}" placeholder="{{ placeholder }}"{% if kind == 'text' %} maxlength="{{ length }}"{% endif %}{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% endif %}
+  {{ field_error(name, errors) }}
+</div>
+{%- endmacro %}
+
+{% macro field_error(name, errors) -%}
+{% if name in errors %}<span class="field-error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro select_field(name, label, values, errors, required=true) -%}
+<div class="field">
+  <label for="{{ name }}">{{ label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+  <select id="{{ name }}" name="{{ name }}"{% if required %} required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {{ caller() }}
+  </select>
+  {{ field_error(name, errors) }}
+</div>
+{%- endmacro %}
+
+{% macro option(key, label, selected) -%}
+<option value="{{ key }}"{% if key|string == selected|string %} selected{% endif %}>{{ label }}</option>
+{%- endmacro %}
+
+{% macro progress(project) -%}
+<div class="progress-label"><span>Прогресс</span><strong>{{ project|percent }}</strong></div>
+<progress value="{{ project.done }}" max="{{ project.eligible or 1 }}" aria-label="Прогресс: {{ project|percent }}"></progress>
+<div class="progress-note">
+{% if not project.total %}Нет задач{% elif not project.eligible %}Все задачи отменены{% else %}{{ project.done }} из {{ project.eligible }} неотменённых задач{% endif %}
+</div>
+{%- endmacro %}
